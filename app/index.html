@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SnowDash | スキー場コンディション</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#0f172a',
+            cardbg: '#1e293b',
+            ice: '#38bdf8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* スクロールバーをスッキリ非表示に（横スクロール領域用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    body {
+      background-color: #020617;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* カード出現アニメーション */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-950 font-sans antialiased">
+  <!-- スマホ幅に最適化したメインコンテナ（PC表示では中央にスマホ画面風に表示） -->
+  <div class="w-full max-w-[480px] min-h-screen bg-[#0f172a] shadow-2xl shadow-black/60 flex flex-col relative pb-10">
+
+    <!-- スティッキーヘッダー -->
+    <header class="sticky top-0 z-30 bg-[#0f172a]/90 backdrop-blur-md border-b border-slate-800/80 px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <!-- ロゴアイコン -->
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20m0-20l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5M2 12h20M2 12l2.5-2.5M2 12l2.5 2.5M22 12l-2.5-2.5M22 12l-2.5 2.5M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">Snow<span class="text-[#38bdf8]">Dash</span></h1>
+            <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              更新: 12/26 14:45（デモデータ）
+            </p>
+          </div>
+        </div>
+
+        <!-- 並び替えセレクト -->
+        <div class="relative">
+          <select id="sortSelect" aria-label="並び替え" class="appearance-none bg-slate-800/90 border border-slate-700 text-slate-200 text-xs font-semibold rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/50">
+            <option value="snow">積雪量順</option>
+            <option value="fresh">新雪順</option>
+            <option value="temp">気温が低い順</option>
+            <option value="fav">お気に入り優先</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- エリアフィルタータブ -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="areaTabs">
+        <button data-area="all" class="area-tab active-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-[#38bdf8] text-slate-950 shadow-sm shadow-sky-400/30 whitespace-nowrap">
+          すべて (9)
+        </button>
+        <button data-area="群馬" class="area-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-300 border border-slate-700/70 hover:bg-slate-700 whitespace-nowrap">
+          群馬 (3)
+        </button>
+        <button data-area="新潟" class="area-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-300 border border-slate-700/70 hover:bg-slate-700 whitespace-nowrap">
+          新潟 (3)
+        </button>
+        <button data-area="長野" class="area-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-300 border border-slate-700/70 hover:bg-slate-700 whitespace-nowrap">
+          長野 (3)
+        </button>
+      </div>
+    </header>
+
+    <!-- カード一覧コンテナ -->
+    <main id="resortList" class="flex-1 px-3.5 pt-4 space-y-4">
+      <!-- JavaScriptでスキー場カードを動的生成 -->
+    </main>
+
+    <!-- トースト通知（お気に入り切替やコピー時のフィードバック） -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-900/95 border border-sky-500/40 text-sky-100 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl backdrop-blur-md">
+      通知メッセージ
+    </div>
+
+    <!-- コースマップ用モーダル（スマホ片手操作しやすいボトムシート風デザイン） -->
+    <div id="courseMapModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="closeCourseMapModal(event)">
+      <div class="w-full max-w-[460px] bg-[#0f172a] border border-slate-700/80 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-card" onclick="event.stopPropagation()">
+        <!-- モーダルヘッダー -->
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800 bg-slate-900/80">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="modalAreaBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-sky-300 border border-slate-700">エリア</span>
+              <span id="modalElevation" class="text-[11px] font-semibold text-slate-400">標高 ---m - ---m</span>
+            </div>
+            <h3 id="modalResortName" class="text-base font-extrabold text-white mt-0.5">スキー場名</h3>
+          </div>
+          <button onclick="closeCourseMapModal()" aria-label="閉じる" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center border border-slate-700 active:scale-90 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- モーダル本文（スクロール可） -->
+        <div class="p-4 overflow-y-auto space-y-3.5">
+          <!-- ズームコントロール & 画像読み込みツールバー -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800">
+            <div class="flex items-center gap-1.5">
+              <button onclick="zoomCourseMap(0.25)" aria-label="拡大" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center active:scale-90 transition-transform">＋</button>
+              <button onclick="zoomCourseMap(-0.25)" aria-label="縮小" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-extrabold text-sm flex items-center justify-center active:scale-90 transition-transform">−</button>
+              <button onclick="resetCourseMapZoom()" class="px-2.5 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold text-[11px] active:scale-95 transition-transform">リセット</button>
+              <span id="zoomLevelLabel" class="text-[11px] font-bold text-sky-300 ml-1 min-w-[36px]">100%</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="file" id="courseMapFileInput" accept="image/*" class="hidden" onchange="handleCourseMapUpload(event)" />
+              <button onclick="document.getElementById('courseMapFileInput').click()" class="px-2.5 h-8 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-bold text-[11px] flex items-center gap-1 active:scale-95 transition-transform">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                公式マップ画像を読み込む (保存)
+              </button>
+              <button id="resetCustomMapBtn" onclick="resetCustomCourseMap()" class="hidden px-2.5 h-8 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-[11px] active:scale-95 transition-transform">
+                画像をリセット
+              </button>
+            </div>
+          </div>
+
+          <!-- 画像ビューワー（ピンチ・ドラッグ・スクロールでスムーズにパン可能） -->
+          <div class="rounded-2xl border border-slate-700/70 bg-slate-950/90 shadow-inner overflow-auto max-h-[46vh] relative" id="modalMapViewport">
+            <div id="modalMapStage" class="min-w-full flex items-center justify-center p-2 transition-transform duration-150 origin-top-left">
+              <img id="modalCourseMapImg" src="" alt="コースマップ画像" class="w-full h-auto rounded-xl select-none block" onerror="handleCourseMapImgError()" />
+            </div>
+            <!-- 直リンク失敗・未設定時のフォールバック表示 -->
+            <div id="modalMapFallback" class="hidden flex-col items-center justify-center text-center px-5 py-10 space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sky-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <p class="text-xs font-bold text-slate-200">公式マップ画像を直接読み込めませんでした</p>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  下のボタンから公式コースマップページを開き、画像を端末に保存したあと<br />
+                  「<span class="text-sky-300 font-semibold">公式マップ画像を読み込む (保存)</span>」から選択すると次回から自動表示されます。
+                </p>
+              </div>
+              <button onclick="document.getElementById('courseMapFileInput').click()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold active:scale-95 transition-transform">
+                端末から画像を選択する
+              </button>
+            </div>
+          </div>
+
+          <p id="modalMapSourceNote" class="text-[10px] text-slate-500 px-1"></p>
+
+          <!-- 主要コース・リフト ステータス一覧 -->
+          <div>
+            <h4 class="text-[11px] font-bold text-slate-400 mb-2 px-0.5">主要コース・リフト稼働状況（イメージ）</h4>
+            <div id="modalCourseStatusList" class="grid grid-cols-1 gap-1.5">
+              <!-- JavaScriptで動的生成 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- モーダルフッター（公式コースマップリンク） -->
+        <div class="p-4 pt-2 border-t border-slate-800/80 bg-slate-900/60">
+          <a id="modalOfficialMapLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 active:scale-[0.98] transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            公式コースマップページを開く ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- フッター注記 -->
+    <footer class="mt-8 px-4 text-center text-[11px] text-slate-500 leading-relaxed">
+      ※ 表示中の数値・口コミはプロトタイプ用のサンプルデータです。<br />
+      ライブカメラ・SNS検索・公式サイトボタンから最新情報へ移動できます。
+    </footer>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // スキー場データ（12月下旬を想定したリアルなサンプルデータ）
+    // -------------------------------------------------------------
+    const resorts = [
+      // === 群馬エリア ===
+      {
+        id: 'kawaba',
+        name: '川場スキー場',
+        area: '群馬',
+        snowDepth: 195,
+        freshSnow: 20,
+        snowQuality: 'パウダースノー',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -5,
+        wind: 3,
+        liftsOpen: 9,
+        liftsTotal: 10,
+        liftStatus: 'ほぼ全運行',
+        liftStatusType: 'ok',
+        coursesOpen: 10,
+        coursesTotal: 10,
+        forecast: [
+          { d: '12/26', w: 'snow', h: -3, l: -8, s: 18 },
+          { d: '12/27', w: 'snow', h: -4, l: -9, s: 25 },
+          { d: '12/28', w: 'sun-cloud', h: -1, l: -7, s: 5 },
+          { d: '12/29', w: 'sun', h: 0, l: -6, s: 0 },
+          { d: '12/30', w: 'cloud', h: -2, l: -7, s: 2 },
+          { d: '12/31', w: 'snow', h: -5, l: -10, s: 30 },
+          { d: '1/1', w: 'snow', h: -6, l: -11, s: 22 }
+        ],
+        sns: {
+          source: 'X',
+          time: '25分前',
+          text: '朝イチの無名峰パウダー最高でした！立体駐車場は8:15には下層階が埋まり始め、路面の凍結はチェーン不要ですが日陰は注意。',
+          tags: ['#川場スキー場', '#パウダー']
+        },
+        liveCamUrl: 'https://www.kawaba.co.jp/snow/live/',
+        officialUrl: 'https://www.kawaba.co.jp/',
+        courseMapUrl: 'https://www.kawaba.co.jp/snow/gelande/',
+        courseMapImgUrl: 'https://www.kawaba.co.jp/snow/wp-content/uploads/coursemap.jpg',
+        elevation: { top: 1870, base: 1200 },
+        mapParkLabel: 'THE SURF RIDE PARK',
+        mapLifts: ['桜川EXP', 'クリスタルEXP', '高手トリプル'],
+        mapCourses: [
+          { name: '桜川コース', level: '初級', status: 'open' },
+          { name: 'クリスタルコース', level: '中級', status: 'open' },
+          { name: '高手スカイライン', level: '中級', status: 'open' },
+          { name: '無名峰ダウンヒル', level: '上級', status: 'open' },
+          { name: 'THE SURF RIDE PARK', level: 'パーク', status: 'open' }
+        ],
+        memo: '道の駅からのシャトルバスあり。早めの立体駐車場確保がおすすめ。'
+      },
+      {
+        id: 'marunuma',
+        name: '丸沼高原スキー場',
+        area: '群馬',
+        snowDepth: 170,
+        freshSnow: 15,
+        snowQuality: '極上・ドライ粉雪',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -8,
+        wind: 6,
+        liftsOpen: 7,
+        liftsTotal: 8,
+        liftStatus: '強風注意',
+        liftStatusType: 'warn',
+        coursesOpen: 11,
+        coursesTotal: 13,
+        forecast: [
+          { d: '12/26', w: 'snow', h: -6, l: -12, s: 15 },
+          { d: '12/27', w: 'snow', h: -7, l: -13, s: 20 },
+          { d: '12/28', w: 'cloud', h: -4, l: -10, s: 4 },
+          { d: '12/29', w: 'sun', h: -3, l: -9, s: 0 },
+          { d: '12/30', w: 'snow', h: -5, l: -11, s: 10 },
+          { d: '12/31', w: 'snow', h: -8, l: -14, s: 25 },
+          { d: '1/1', w: 'cloud', h: -6, l: -12, s: 5 }
+        ],
+        sns: {
+          source: 'Instagram',
+          time: '1時間前',
+          text: '山頂2,000mは-9℃でキュッと鳴る最高の雪質！ロープウェイ山頂付近は少し風が強めなのでバラクラバ必須です。',
+          tags: ['#丸沼高原', '#日光白根山']
+        },
+        liveCamUrl: 'https://www.marunuma.jp/winter/live/',
+        officialUrl: 'https://www.marunuma.jp/winter/',
+        courseMapUrl: 'https://www.marunuma.jp/winter/gelande/',
+        courseMapImgUrl: 'https://www.marunuma.jp/winter/wp-content/uploads/coursemap.jpg',
+        elevation: { top: 2000, base: 1400 },
+        mapParkLabel: 'JIB / SNOW PARK',
+        mapLifts: ['日光白根山ロープウェイ', '第5高速', '第1ペア'],
+        mapCourses: [
+          { name: 'ローズコース', level: '中級', status: 'open' },
+          { name: 'コバルトコース', level: '中級', status: 'open' },
+          { name: 'イエローコース', level: '初級', status: 'open' },
+          { name: 'シルバーコース', level: '上級', status: 'closed' },
+          { name: 'スノーパーク', level: 'パーク', status: 'open' }
+        ],
+        memo: '標高が高く雪質は関東トップクラス。防寒対策を万全に。'
+      },
+      {
+        id: 'tenjindaira',
+        name: '谷川岳ヨッホ（天神平）',
+        area: '群馬',
+        snowDepth: 230,
+        freshSnow: 35,
+        snowQuality: '新雪・ディープ粉雪',
+        qualityColor: 'text-cyan-200 bg-cyan-500/20 border-cyan-400/40',
+        temp: -7,
+        wind: 11,
+        liftsOpen: 3,
+        liftsTotal: 4,
+        liftStatus: '一部運休',
+        liftStatusType: 'alert',
+        coursesOpen: 7,
+        coursesTotal: 9,
+        forecast: [
+          { d: '12/26', w: 'heavy-snow', h: -5, l: -10, s: 35 },
+          { d: '12/27', w: 'heavy-snow', h: -6, l: -11, s: 40 },
+          { d: '12/28', w: 'snow', h: -4, l: -9, s: 15 },
+          { d: '12/29', w: 'sun-cloud', h: -2, l: -8, s: 3 },
+          { d: '12/30', w: 'snow', h: -4, l: -9, s: 18 },
+          { d: '12/31', w: 'heavy-snow', h: -7, l: -12, s: 45 },
+          { d: '1/1', w: 'snow', h: -7, l: -12, s: 30 }
+        ],
+        sns: {
+          source: 'X',
+          time: '12分前',
+          text: '天神峠ペアリフトは強風で減速→見合わせ中。ただ田尻沢周辺と高倉山は膝上パウダーで最高に当たってます！',
+          tags: ['#天神平', '#谷川岳ヨッホ']
+        },
+        liveCamUrl: 'https://tanigawadake-joch.com/',
+        officialUrl: 'https://tanigawadake-joch.com/',
+        courseMapUrl: 'https://tanigawadake-joch.com/gelande/',
+        courseMapImgUrl: 'https://tanigawadake-joch.com/img/coursemap.jpg',
+        elevation: { top: 1502, base: 1319 },
+        mapParkLabel: 'NATURAL POWDER',
+        mapLifts: ['ロープウェイ', '天神峠ペア', '高倉山ペア'],
+        mapCourses: [
+          { name: '天神平Bコース', level: '初級', status: 'open' },
+          { name: '高倉山コース', level: '中級', status: 'open' },
+          { name: '天神峠コース', level: '上級', status: 'closed' },
+          { name: '田尻沢コース', level: '中級', status: 'open' }
+        ],
+        memo: '風によるロープウェイ・山頂リフトの運行状況は当日朝も要確認。'
+      },
+
+      // === 新潟エリア ===
+      {
+        id: 'kagura',
+        name: 'かぐらスキー場',
+        area: '新潟',
+        snowDepth: 255,
+        freshSnow: 40,
+        snowQuality: 'パウダースノー',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -6,
+        wind: 5,
+        liftsOpen: 16,
+        liftsTotal: 19,
+        liftStatus: 'ほぼ全運行',
+        liftStatusType: 'ok',
+        coursesOpen: 21,
+        coursesTotal: 23,
+        forecast: [
+          { d: '12/26', w: 'heavy-snow', h: -4, l: -9, s: 35 },
+          { d: '12/27', w: 'snow', h: -5, l: -10, s: 28 },
+          { d: '12/28', w: 'cloud', h: -2, l: -7, s: 8 },
+          { d: '12/29', w: 'sun-cloud', h: -1, l: -6, s: 2 },
+          { d: '12/30', w: 'snow', h: -3, l: -8, s: 15 },
+          { d: '12/31', w: 'heavy-snow', h: -6, l: -11, s: 40 },
+          { d: '1/1', w: 'snow', h: -5, l: -10, s: 25 }
+        ],
+        sns: {
+          source: 'X',
+          time: '18分前',
+          text: 'かぐらメインバーンは朝イチ面ツルで気持ち良すぎた。田代連絡コースも問題なく滑走可能、みつまた駐車場は早朝満車気味。',
+          tags: ['#かぐらスキー場', '#湯沢']
+        },
+        liveCamUrl: 'https://www.princehotels.co.jp/ski/kagura/live/',
+        officialUrl: 'https://www.princehotels.co.jp/ski/kagura/winter/',
+        courseMapUrl: 'https://www.princehotels.co.jp/ski/kagura/winter/coursemap/',
+        courseMapImgUrl: 'https://www.princehotels.co.jp/ski/kagura/winter/coursemap/img/map.jpg',
+        elevation: { top: 1845, base: 620 },
+        mapParkLabel: 'KAGURA PARK',
+        mapLifts: ['かぐらゴンドラ', '第1高速', '第5ロマンス'],
+        mapCourses: [
+          { name: 'かぐらメインゲレンデ', level: '中級', status: 'open' },
+          { name: 'ジャイアントコース', level: '上級', status: 'open' },
+          { name: 'テクニカルコース', level: '上級', status: 'closed' },
+          { name: 'ファミリーコース', level: '初級', status: 'open' },
+          { name: 'かぐらパーク', level: 'パーク', status: 'open' }
+        ],
+        memo: '広大なエリアで積雪豊富。ゴンドラ待ちを避けるなら朝イチ移動推奨。'
+      },
+      {
+        id: 'naeba',
+        name: '苗場スキー場',
+        area: '新潟',
+        snowDepth: 165,
+        freshSnow: 18,
+        snowQuality: '圧雪・良好',
+        qualityColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        temp: -3,
+        wind: 4,
+        liftsOpen: 11,
+        liftsTotal: 13,
+        liftStatus: '全リフト運行',
+        liftStatusType: 'ok',
+        coursesOpen: 20,
+        coursesTotal: 22,
+        forecast: [
+          { d: '12/26', w: 'snow', h: -1, l: -6, s: 15 },
+          { d: '12/27', w: 'snow', h: -2, l: -7, s: 20 },
+          { d: '12/28', w: 'sun-cloud', h: 0, l: -5, s: 3 },
+          { d: '12/29', w: 'sun', h: 1, l: -4, s: 0 },
+          { d: '12/30', w: 'cloud', h: -1, l: -5, s: 5 },
+          { d: '12/31', w: 'snow', h: -3, l: -8, s: 22 },
+          { d: '1/1', w: 'snow', h: -4, l: -9, s: 18 }
+        ],
+        sns: {
+          source: 'Instagram',
+          time: '40分前',
+          text: '大斜面もピステン綺麗に入っててカービング最高！ナイター営業もあるので1日ガッツリ滑れて満足です。',
+          tags: ['#苗場スキー場', '#プリンスホテル']
+        },
+        liveCamUrl: 'https://www.princehotels.co.jp/ski/naeba/live/',
+        officialUrl: 'https://www.princehotels.co.jp/ski/naeba/winter/',
+        courseMapUrl: 'https://www.princehotels.co.jp/ski/naeba/winter/coursemap/',
+        courseMapImgUrl: 'https://www.princehotels.co.jp/ski/naeba/winter/coursemap/img/map.jpg',
+        elevation: { top: 1789, base: 900 },
+        mapParkLabel: 'NAEBA PARK',
+        mapLifts: ['プリンス第1ゴンドラ', '第2ゴンドラ', '第5高速'],
+        mapCourses: [
+          { name: '大斜面ゲレンデ', level: '上級', status: 'open' },
+          { name: '筍平ゲレンデ', level: '中級', status: 'open' },
+          { name: '第4ゲレンデ', level: '初級', status: 'open' },
+          { name: 'チャレンジパーク', level: 'パーク', status: 'open' }
+        ],
+        memo: '施設が充実しておりファミリーから上級者まで安心。ドラゴンドラ運行も要確認。'
+      },
+      {
+        id: 'kandatsu',
+        name: '神立スノーリゾート',
+        area: '新潟',
+        snowDepth: 185,
+        freshSnow: 22,
+        snowQuality: '新雪・重め',
+        qualityColor: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
+        temp: -1,
+        wind: 2,
+        liftsOpen: 5,
+        liftsTotal: 5,
+        liftStatus: '全リフト運行',
+        liftStatusType: 'ok',
+        coursesOpen: 14,
+        coursesTotal: 16,
+        forecast: [
+          { d: '12/26', w: 'snow', h: 0, l: -4, s: 15 },
+          { d: '12/27', w: 'snow', h: -1, l: -5, s: 25 },
+          { d: '12/28', w: 'cloud', h: 1, l: -3, s: 5 },
+          { d: '12/29', w: 'sun-cloud', h: 2, l: -3, s: 0 },
+          { d: '12/30', w: 'snow', h: 0, l: -4, s: 12 },
+          { d: '12/31', w: 'heavy-snow', h: -2, l: -6, s: 32 },
+          { d: '1/1', w: 'snow', h: -3, l: -7, s: 20 }
+        ],
+        sns: {
+          source: 'X',
+          time: '55分前',
+          text: 'スクローバーパークのアイテム仕上がってきてます！昼頃から下部はやや湿雪気味だけど板はよく走る。神の湯で温まって帰宅。',
+          tags: ['#神立スノーリゾート', '#スノボ']
+        },
+        liveCamUrl: 'https://www.kandatsu.com/',
+        officialUrl: 'https://www.kandatsu.com/',
+        courseMapUrl: 'https://www.kandatsu.com/courses/',
+        courseMapImgUrl: 'https://www.kandatsu.com/img/coursemap.jpg',
+        elevation: { top: 1000, base: 460 },
+        mapParkLabel: 'SCLOVER PARK',
+        mapLifts: ['Aリフト', 'Bリフト', 'Cリフト'],
+        mapCourses: [
+          { name: 'ポルックス', level: '初級', status: 'open' },
+          { name: 'レグルス', level: '中級', status: 'open' },
+          { name: 'オリオン', level: '上級', status: 'open' },
+          { name: 'ミルキーウェイ', level: '初級', status: 'open' },
+          { name: 'スクローバーパーク', level: 'パーク', status: 'open' }
+        ],
+        memo: '湯沢ICから約3分とアクセス抜群。温泉・仮眠施設「神の湯」が人気。'
+      },
+
+      // === 長野エリア ===
+      {
+        id: 'happo',
+        name: '白馬八方尾根',
+        area: '長野',
+        snowDepth: 215,
+        freshSnow: 28,
+        snowQuality: '極上・パウダースノー',
+        qualityColor: 'text-cyan-200 bg-cyan-500/20 border-cyan-400/40',
+        temp: -6,
+        wind: 8,
+        liftsOpen: 17,
+        liftsTotal: 21,
+        liftStatus: '強風注意',
+        liftStatusType: 'warn',
+        coursesOpen: 13,
+        coursesTotal: 16,
+        forecast: [
+          { d: '12/26', w: 'snow', h: -4, l: -10, s: 25 },
+          { d: '12/27', w: 'snow', h: -5, l: -11, s: 30 },
+          { d: '12/28', w: 'sun-cloud', h: -2, l: -8, s: 5 },
+          { d: '12/29', w: 'sun', h: -1, l: -7, s: 0 },
+          { d: '12/30', w: 'cloud', h: -3, l: -8, s: 6 },
+          { d: '12/31', w: 'heavy-snow', h: -6, l: -12, s: 35 },
+          { d: '1/1', w: 'snow', h: -6, l: -12, s: 25 }
+        ],
+        sns: {
+          source: 'Instagram',
+          time: '32分前',
+          text: '兎平は海外からのゲストで大賑わい！朝イチのリーゼンは視界も抜けて北アルプスが絶景でした。上部は少し風強め。',
+          tags: ['#白馬八方尾根', '#HAKUBA']
+        },
+        liveCamUrl: 'https://www.happo-one.jp/livecamera/',
+        officialUrl: 'https://www.happo-one.jp/',
+        courseMapUrl: 'https://www.happo-one.jp/gelande/',
+        courseMapImgUrl: 'https://www.happo-one.jp/wp-content/uploads/coursemap.jpg',
+        elevation: { top: 1830, base: 760 },
+        mapParkLabel: 'HAPPO BANKS',
+        mapLifts: ['ゴンドラ「アダム」', 'アルペンクワッド', '黒菱第2'],
+        mapCourses: [
+          { name: 'リーゼンスラローム', level: '中級', status: 'open' },
+          { name: '兎平ゲレンデ', level: '上級', status: 'open' },
+          { name: '黒菱ゲレンデ', level: '上級', status: 'closed' },
+          { name: '名木山ゲレンデ', level: '初級', status: 'open' }
+        ],
+        memo: 'スケール感・絶景ともに日本屈指。ロングクルージングを満喫できる。'
+      },
+      {
+        id: 'nozawa',
+        name: '野沢温泉スキー場',
+        area: '長野',
+        snowDepth: 240,
+        freshSnow: 30,
+        snowQuality: 'パウダースノー',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -5,
+        wind: 4,
+        liftsOpen: 18,
+        liftsTotal: 20,
+        liftStatus: 'ほぼ全運行',
+        liftStatusType: 'ok',
+        coursesOpen: 38,
+        coursesTotal: 44,
+        forecast: [
+          { d: '12/26', w: 'heavy-snow', h: -3, l: -8, s: 28 },
+          { d: '12/27', w: 'snow', h: -4, l: -9, s: 22 },
+          { d: '12/28', w: 'cloud', h: -1, l: -6, s: 6 },
+          { d: '12/29', w: 'sun-cloud', h: 0, l: -5, s: 2 },
+          { d: '12/30', w: 'snow', h: -2, l: -7, s: 14 },
+          { d: '12/31', w: 'heavy-snow', h: -5, l: -10, s: 38 },
+          { d: '1/1', w: 'snow', h: -5, l: -10, s: 24 }
+        ],
+        sns: {
+          source: 'X',
+          time: '48分前',
+          text: 'やまびこエリアは完全に別世界のもふもふ粉雪！下山後に温泉街の外湯めぐりできるのがやっぱり最強すぎる。',
+          tags: ['#野沢温泉スキー場', '#やまびこ']
+        },
+        liveCamUrl: 'https://nozawaski.com/winter/course/livecam/',
+        officialUrl: 'https://nozawaski.com/',
+        courseMapUrl: 'https://nozawaski.com/winter/course/',
+        courseMapImgUrl: 'https://nozawaski.com/winter/wp-content/uploads/coursemap.jpg',
+        elevation: { top: 1650, base: 565 },
+        mapParkLabel: 'UENO-DAIRA PARK',
+        mapLifts: ['長坂ゴンドラ', 'やまびこフォー', '上の平フォー'],
+        mapCourses: [
+          { name: 'やまびこAコース', level: '中級', status: 'open' },
+          { name: '上の平ゲレンデ', level: '初級', status: 'open' },
+          { name: 'スカイラインコース', level: '中級', status: 'open' },
+          { name: 'チャレンジ39°カベ', level: '上級', status: 'closed' },
+          { name: '上の平スノーパーク', level: 'パーク', status: 'open' }
+        ],
+        memo: '滑りと温泉街の両方を楽しめる名門ゲレンデ。'
+      },
+      {
+        id: 'yakebitai',
+        name: '志賀高原（焼額山）',
+        area: '長野',
+        snowDepth: 180,
+        freshSnow: 14,
+        snowQuality: 'シルキー・粉雪',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -9,
+        wind: 3,
+        liftsOpen: 5,
+        liftsTotal: 5,
+        liftStatus: '全リフト運行',
+        liftStatusType: 'ok',
+        coursesOpen: 14,
+        coursesTotal: 15,
+        forecast: [
+          { d: '12/26', w: 'snow', h: -7, l: -13, s: 15 },
+          { d: '12/27', w: 'snow', h: -8, l: -14, s: 18 },
+          { d: '12/28', w: 'sun', h: -5, l: -11, s: 0 },
+          { d: '12/29', w: 'sun', h: -4, l: -10, s: 0 },
+          { d: '12/30', w: 'cloud', h: -6, l: -12, s: 5 },
+          { d: '12/31', w: 'snow', h: -8, l: -15, s: 22 },
+          { d: '1/1', w: 'snow', h: -9, l: -15, s: 18 }
+        ],
+        sns: {
+          source: 'X',
+          time: '1時間前',
+          text: '気温-9℃で1日中まったく荒れないシルキースノー！オリンピックコースの圧雪バーンは本当に気持ちいい。',
+          tags: ['#志賀高原', '#焼額山']
+        },
+        liveCamUrl: 'https://www.princehotels.co.jp/ski/shiga/live/',
+        officialUrl: 'https://www.princehotels.co.jp/ski/shiga/winter/',
+        courseMapUrl: 'https://www.princehotels.co.jp/ski/shiga/winter/coursemap/',
+        courseMapImgUrl: 'https://www.princehotels.co.jp/ski/shiga/winter/coursemap/img/map.jpg',
+        elevation: { top: 2009, base: 1550 },
+        mapParkLabel: 'CARVING ZONE',
+        mapLifts: ['第1ゴンドラ', '第2ゴンドラ', '第2高速'],
+        mapCourses: [
+          { name: 'オリンピックコース', level: '上級', status: 'open' },
+          { name: 'パノラマコース', level: '中級', status: 'open' },
+          { name: 'サウスコース', level: '初級', status: 'open' },
+          { name: 'イーストコース', level: '中級', status: 'open' }
+        ],
+        memo: '極寒ならではの最高峰ドライスノー。防寒手袋とカイロ必須。'
+      }
+    ];
+
+    // -------------------------------------------------------------
+    // コースマップ画像ビューワー（ズーム・パン・画像保存）制御
+    // -------------------------------------------------------------
+    let activeMapResortId = null;
+    let mapZoomScale = 1;
+
+    // -------------------------------------------------------------
+    // アプリの状態管理 & ヘルパー関数
+    // -------------------------------------------------------------
+    let currentArea = 'all';
+    let currentSort = 'snow';
+    let favorites = new Set(JSON.parse(localStorage.getItem('snowdash_favs') || '[]'));
+    let expandedMemos = new Set();
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function toggleFavorite(id, name) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast(`${name} をお気に入りから解除しました`);
+      } else {
+        favorites.add(id);
+        showToast(`${name} をお気に入りに登録しました`);
+      }
+      localStorage.setItem('snowdash_favs', JSON.stringify([...favorites]));
+      renderResorts();
+    }
+
+    function toggleMemo(id) {
+      if (expandedMemos.has(id)) {
+        expandedMemos.delete(id);
+      } else {
+        expandedMemos.add(id);
+      }
+      renderResorts();
+    }
+
+    function getLiftBadgeClass(type) {
+      if (type === 'ok') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      if (type === 'warn') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+    }
+
+    function getWeatherIcon(type) {
+      switch (type) {
+        case 'heavy-snow':
+          return '<span class="text-sm leading-none" title="大雪">❄️</span>';
+        case 'snow':
+          return '<span class="text-sm leading-none" title="雪">🌨️</span>';
+        case 'sun-cloud':
+          return '<span class="text-sm leading-none" title="晴れのち曇り">⛅</span>';
+        case 'sun':
+          return '<span class="text-sm leading-none" title="晴れ">☀️</span>';
+        case 'cloud':
+        default:
+          return '<span class="text-sm leading-none" title="曇り">☁️</span>';
+      }
+    }
+
+    function getCustomMapKey(id) {
+      return `snowdash_custom_map_${id}`;
+    }
+
+    function applyCourseMapZoom() {
+      const stage = document.getElementById('modalMapStage');
+      const label = document.getElementById('zoomLevelLabel');
+      stage.style.width = `${Math.round(mapZoomScale * 100)}%`;
+      label.textContent = `${Math.round(mapZoomScale * 100)}%`;
+    }
+
+    function zoomCourseMap(delta) {
+      mapZoomScale = Math.min(3, Math.max(1, Math.round((mapZoomScale + delta) * 100) / 100));
+      applyCourseMapZoom();
+    }
+
+    function resetCourseMapZoom() {
+      mapZoomScale = 1;
+      applyCourseMapZoom();
+      const viewport = document.getElementById('modalMapViewport');
+      if (viewport) {
+        viewport.scrollTop = 0;
+        viewport.scrollLeft = 0;
+      }
+    }
+
+    function handleCourseMapImgError() {
+      const img = document.getElementById('modalCourseMapImg');
+      const stage = document.getElementById('modalMapStage');
+      const fallback = document.getElementById('modalMapFallback');
+      img.classList.add('hidden');
+      stage.classList.add('hidden');
+      fallback.classList.remove('hidden');
+      fallback.classList.add('flex');
+    }
+
+    function loadCourseMapImageForResort(r) {
+      const img = document.getElementById('modalCourseMapImg');
+      const stage = document.getElementById('modalMapStage');
+      const fallback = document.getElementById('modalMapFallback');
+      const resetBtn = document.getElementById('resetCustomMapBtn');
+      const sourceNote = document.getElementById('modalMapSourceNote');
+
+      const savedDataUrl = localStorage.getItem(getCustomMapKey(r.id));
+
+      fallback.classList.add('hidden');
+      fallback.classList.remove('flex');
+      stage.classList.remove('hidden');
+      img.classList.remove('hidden');
+
+      if (savedDataUrl) {
+        img.src = savedDataUrl;
+        resetBtn.classList.remove('hidden');
+        sourceNote.textContent = '表示中：端末から保存したコースマップ画像（localStorage保存済み）';
+      } else {
+        resetBtn.classList.add('hidden');
+        sourceNote.textContent = '表示中：公式コースマップ画像URL（直リンク不可の場合は下から公式ページまたは画像保存をご利用ください）';
+        img.src = r.courseMapImgUrl || '';
+        if (!r.courseMapImgUrl) {
+          handleCourseMapImgError();
+        }
+      }
+      resetCourseMapZoom();
+    }
+
+    function handleCourseMapUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !activeMapResortId) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        try {
+          localStorage.setItem(getCustomMapKey(activeMapResortId), dataUrl);
+          showToast('公式コースマップ画像を保存しました');
+        } catch (err) {
+          showToast('画像サイズが大きいため一時表示のみ行います');
+        }
+        const r = resorts.find(item => item.id === activeMapResortId);
+        if (r) {
+          const img = document.getElementById('modalCourseMapImg');
+          const stage = document.getElementById('modalMapStage');
+          const fallback = document.getElementById('modalMapFallback');
+          const resetBtn = document.getElementById('resetCustomMapBtn');
+          const sourceNote = document.getElementById('modalMapSourceNote');
+          fallback.classList.add('hidden');
+          fallback.classList.remove('flex');
+          stage.classList.remove('hidden');
+          img.classList.remove('hidden');
+          img.src = dataUrl;
+          resetBtn.classList.remove('hidden');
+          sourceNote.textContent = '表示中：端末から読み込んだコースマップ画像';
+          resetCourseMapZoom();
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetCustomCourseMap() {
+      if (!activeMapResortId) return;
+      localStorage.removeItem(getCustomMapKey(activeMapResortId));
+      const r = resorts.find(item => item.id === activeMapResortId);
+      if (r) {
+        loadCourseMapImageForResort(r);
+        showToast('保存済みのコースマップ画像をリセットしました');
+      }
+    }
+
+    function openCourseMapModal(id) {
+      const r = resorts.find(item => item.id === id);
+      if (!r) return;
+
+      activeMapResortId = r.id;
+      document.getElementById('modalAreaBadge').textContent = r.area;
+      document.getElementById('modalResortName').textContent = r.name;
+      document.getElementById('modalElevation').textContent = r.elevation
+        ? `標高 ${r.elevation.base.toLocaleString()}m - ${r.elevation.top.toLocaleString()}m`
+        : '';
+
+      loadCourseMapImageForResort(r);
+
+      const levelColor = {
+        '初級': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        '中級': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        '上級': 'bg-slate-950 text-slate-200 border-slate-500/60',
+        'パーク': 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30'
+      };
+
+      const courses = r.mapCourses || [];
+      document.getElementById('modalCourseStatusList').innerHTML = courses.map(c => {
+        const isOpen = c.status === 'open';
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800/90">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${levelColor[c.level] || levelColor['中級']}">${c.level}</span>
+              <span class="text-xs font-bold text-slate-100">${c.name}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${isOpen ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}">
+              ${isOpen ? 'OPEN' : 'CLOSE'}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modalOfficialMapLink').href = r.courseMapUrl || r.officialUrl;
+
+      const modal = document.getElementById('courseMapModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCourseMapModal() {
+      const modal = document.getElementById('courseMapModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // -------------------------------------------------------------
+    // カード描画
+    // -------------------------------------------------------------
+    function renderResorts() {
+      const container = document.getElementById('resortList');
+
+      // フィルタリング
+      let filtered = resorts.filter(r => currentArea === 'all' || r.area === currentArea);
+
+      // ソート
+      filtered.sort((a, b) => {
+        if (currentSort === 'fav') {
+          const favDiff = (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0);
+          if (favDiff !== 0) return favDiff;
+        }
+        if (currentSort === 'fresh') return b.freshSnow - a.freshSnow;
+        if (currentSort === 'temp') return a.temp - b.temp;
+        return b.snowDepth - a.snowDepth;
+      });
+
+      container.innerHTML = filtered.map((r, index) => {
+        const isFav = favorites.has(r.id);
+        const liftPct = Math.round((r.liftsOpen / r.liftsTotal) * 100);
+        const coursePct = Math.round((r.coursesOpen / r.coursesTotal) * 100);
+        const isWindStrong = r.wind >= 6;
+        const xSearchUrl = `https://x.com/search?q=${encodeURIComponent(r.name + ' 雪質 OR 積雪')}&f=live`;
+        const igSearchUrl = `https://www.instagram.com/explore/tags/${encodeURIComponent(r.name.replace(/（.*）/, ''))}/`;
+        const isMemoOpen = expandedMemos.has(r.id);
+
+        return `
+          <article class="animate-card bg-[#1e293b] border border-slate-700/70 rounded-2xl p-4 shadow-lg shadow-black/25" style="animation-delay: ${index * 40}ms">
+            <!-- カードヘッダー：スキー場名・エリア・お気に入り -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide bg-slate-800 text-sky-300 border border-slate-700">${r.area}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${r.qualityColor}">${r.snowQuality}</span>
+                </div>
+                <h2 class="text-lg font-extrabold text-white tracking-tight leading-snug">${r.name}</h2>
+              </div>
+              <button onclick="toggleFavorite('${r.id}', '${r.name}')" aria-label="お気に入り切替" class="p-2 -mr-1 -mt-1 rounded-xl active:scale-90 transition-transform ${isFav ? 'text-amber-400 bg-amber-400/10' : 'text-slate-500 hover:text-slate-300 bg-slate-800/60'}">
+                <svg class="w-5 h-5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- メイン数値：積雪・気温・風速 -->
+            <div class="grid grid-cols-3 gap-2 mb-3.5">
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 flex flex-col justify-between">
+                <span class="text-[10px] font-semibold text-slate-400">積雪量</span>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="text-2xl font-black text-white leading-none">${r.snowDepth}</span>
+                  <span class="text-[10px] font-bold text-slate-400">cm</span>
+                </div>
+                <span class="inline-flex items-center w-fit mt-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#38bdf8]/15 text-[#38bdf8]">
+                  +${r.freshSnow}cm / 24h
+                </span>
+              </div>
+
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 flex flex-col justify-between">
+                <span class="text-[10px] font-semibold text-slate-400">現在の気温</span>
+                <div class="flex items-baseline gap-0.5 mt-0.5">
+                  <span class="text-2xl font-black text-sky-200 leading-none">${r.temp}</span>
+                  <span class="text-xs font-bold text-slate-400">°C</span>
+                </div>
+                <span class="text-[10px] font-medium text-slate-400 mt-1.5">山頂付近目安</span>
+              </div>
+
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 flex flex-col justify-between">
+                <span class="text-[10px] font-semibold text-slate-400">風速</span>
+                <div class="flex items-baseline gap-0.5 mt-0.5">
+                  <span class="text-2xl font-black ${isWindStrong ? 'text-amber-400' : 'text-emerald-300'} leading-none">${r.wind}</span>
+                  <span class="text-[10px] font-bold text-slate-400">m/s</span>
+                </div>
+                <span class="text-[10px] font-bold mt-1.5 ${isWindStrong ? 'text-amber-400' : 'text-emerald-400'}">
+                  ${isWindStrong ? '⚠️ やや強風' : '穏やか'}
+                </span>
+              </div>
+            </div>
+
+            <!-- 運行状況プログレスバー（リフト・コース） -->
+            <div class="space-y-2.5 mb-3.5 bg-slate-900/40 rounded-xl p-3 border border-slate-800/80">
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                    リフト運行
+                    <span class="px-1.5 py-0.2 rounded text-[10px] font-bold border ${getLiftBadgeClass(r.liftStatusType)}">${r.liftStatus}</span>
+                  </span>
+                  <span class="font-bold text-white">${r.liftsOpen} <span class="text-slate-500 font-normal">/ ${r.liftsTotal} 基</span></span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${r.liftStatusType === 'ok' ? 'bg-emerald-400' : r.liftStatusType === 'warn' ? 'bg-amber-400' : 'bg-rose-400'}" style="width: ${liftPct}%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="text-slate-300 font-semibold">コースオープン</span>
+                  <span class="font-bold text-white">${r.coursesOpen} <span class="text-slate-500 font-normal">/ ${r.coursesTotal} コース</span></span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full bg-[#38bdf8]" style="width: ${coursePct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1週間天気予報ストリップ -->
+            <div class="mb-3.5">
+              <div class="flex items-center justify-between mb-1.5 px-0.5">
+                <span class="text-[11px] font-bold text-slate-300">週間天気・降雪予報</span>
+                <span class="text-[10px] text-slate-500">12/26 〜 1/1</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${r.forecast.map((f, idx) => `
+                  <div class="flex flex-col items-center py-2 rounded-xl border ${idx === 0 ? 'bg-sky-500/10 border-sky-500/30' : 'bg-slate-900/50 border-slate-800/70'}">
+                    <span class="text-[9px] font-bold ${idx === 0 ? 'text-sky-300' : 'text-slate-400'}">${f.d}</span>
+                    <div class="my-1">${getWeatherIcon(f.w)}</div>
+                    <div class="text-[9px] font-bold leading-tight text-center">
+                      <span class="text-rose-300">${f.h}°</span>
+                      <span class="text-slate-600">/</span>
+                      <span class="text-sky-300">${f.l}°</span>
+                    </div>
+                    <span class="mt-0.5 text-[9px] font-bold ${f.s > 0 ? 'text-[#38bdf8]' : 'text-slate-600'}">
+                      ${f.s > 0 ? `${f.s}cm` : '-'}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- SNSの最新情報（現地レポ） -->
+            <div class="bg-slate-900/60 border border-slate-700/60 rounded-xl p-3 mb-3.5">
+              <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-sky-300 border border-slate-700">${r.sns.source}</span>
+                  <span class="text-[10px] font-semibold text-slate-400">現地の最新レポート</span>
+                </div>
+                <span class="text-[10px] text-slate-500">${r.sns.time}</span>
+              </div>
+              <p class="text-xs text-slate-200 leading-relaxed mb-2.5">${r.sns.text}</p>
+              <div class="flex items-center gap-2">
+                <a href="${xSearchUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition-colors">
+                  Xで最新を見る ↗
+                </a>
+            <!-- 下部アクションボタン（ライブカメラ・コースマップ・公式・メモ） -->
+            <div class="grid grid-cols-2 gap-2">
+              <a href="${r.liveCamUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-extrabold text-xs shadow-md shadow-sky-500/20 transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                ライブカメラ
+              </a>
+              <button onclick="openCourseMapModal('${r.id}')" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-200 font-extrabold text-xs transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5 text-[#38bdf8]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+                コースマップ
+              </button>
+              <a href="${r.officialUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition-all active:scale-95">
+                公式サイト ↗
+              </a>
+              <button onclick="toggleMemo('${r.id}')" class="flex items-center justify-center gap-1 py-2 rounded-xl ${isMemoOpen ? 'bg-slate-700 text-white border-sky-500/50' : 'bg-slate-800/70 text-slate-300 border-slate-700'} border font-bold text-xs transition-all active:scale-95">
+                ${isMemoOpen ? 'メモを閉じる' : 'メモを見る'}
+              </button>
+            </div>
+
+            <!-- 折りたたみメモ -->
+            ${isMemoOpen ? `
+              <div class="mt-2.5 px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+                💡 ${r.memo}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------
+    // イベントリスナー登録
+    // -------------------------------------------------------------
+    document.querySelectorAll('.area-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.area-tab').forEach(b => {
+          b.className = 'area-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-300 border border-slate-700/70 hover:bg-slate-700 whitespace-nowrap';
+        });
+        btn.className = 'area-tab active-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-[#38bdf8] text-slate-950 shadow-sm shadow-sky-400/30 whitespace-nowrap';
+        currentArea = btn.dataset.area;
+        renderResorts();
+      });
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      renderResorts();
+    });
+
+    // 初期描画
+    window.onload = function () {
+      renderResorts();
+    };
+  </script>
+</body>
+</html>
