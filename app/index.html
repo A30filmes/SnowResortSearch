@@ -95,10 +95,10 @@
       <!-- エリアフィルタータブ -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="areaTabs">
         <button data-area="all" class="area-tab active-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-[#38bdf8] text-slate-950 shadow-sm shadow-sky-400/30 whitespace-nowrap">
-          すべて (9)
+          すべて (13)
         </button>
         <button data-area="群馬" class="area-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-300 border border-slate-700/70 hover:bg-slate-700 whitespace-nowrap">
-          群馬 (3)
+          群馬 (7)
         </button>
         <button data-area="新潟" class="area-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-800 text-slate-300 border border-slate-700/70 hover:bg-slate-700 whitespace-nowrap">
           新潟 (3)
@@ -362,6 +362,190 @@
           { name: '田尻沢コース', level: '中級', status: 'open' }
         ],
         memo: '風によるロープウェイ・山頂リフトの運行状況は当日朝も要確認。'
+      },
+      {
+        id: 'oze-iwakura',
+        name: 'ホワイトワールド尾瀬岩鞍',
+        area: '群馬',
+        snowDepth: 190,
+        freshSnow: 22,
+        snowQuality: 'パウダースノー',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -6,
+        wind: 4,
+        liftsOpen: 10,
+        liftsTotal: 11,
+        liftStatus: 'ほぼ全運行',
+        liftStatusType: 'ok',
+        coursesOpen: 15,
+        coursesTotal: 16,
+        forecast: [
+          { d: '12/28', w: 'snow', h: -4, l: -9, s: 18 },
+          { d: '12/29', w: 'snow', h: -5, l: -10, s: 24 },
+          { d: '12/30', w: 'sun-cloud', h: -2, l: -8, s: 5 },
+          { d: '12/31', w: 'sun', h: -1, l: -7, s: 0 },
+          { d: '1/1', w: 'cloud', h: -3, l: -8, s: 3 },
+          { d: '1/2', w: 'snow', h: -5, l: -10, s: 20 },
+          { d: '1/3', w: 'snow', h: -6, l: -11, s: 15 }
+        ],
+        sns: {
+          source: 'X',
+          time: '20分前',
+          text: 'ミルキーウェイの圧雪が最高に気持ちいい！西山エリアの非圧雪パウダーもまだノートラック残ってます。',
+          tags: ['#尾瀬岩鞍', '#岩鞍']
+        },
+        liveCamUrl: 'https://www.oze-iwakura.co.jp/ski/live/',
+        officialUrl: 'https://www.oze-iwakura.co.jp/ski/',
+        courseMapUrl: 'https://www.oze-iwakura.co.jp/ski/gelande/',
+        courseMapImgUrl: 'https://www.oze-iwakura.co.jp/ski/wp-content/uploads/coursemap.jpg',
+        elevation: { top: 1703, base: 1000 },
+        mapParkLabel: 'IWAKURA PARK',
+        mapLifts: ['ゴンドラ', '第1ロマンス', '西山第1'],
+        mapCourses: [
+          { name: 'ミルキーウェイ', level: '中級', status: 'open' },
+          { name: '国体女子コース', level: '上級', status: 'open' },
+          { name: 'ファミリーコース', level: '初級', status: 'open' },
+          { name: 'エキスパートコース', level: '上級', status: 'open' }
+        ],
+        memo: 'コースバリエーション豊富で関東最大級。圧雪バーンの評判がとても高い。'
+      },
+      {
+        id: 'ogna-hotaka',
+        name: 'オグナほたかスキー場',
+        area: '群馬',
+        snowDepth: 165,
+        freshSnow: 18,
+        snowQuality: '極上・ドライ粉雪',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -7,
+        wind: 3,
+        liftsOpen: 6,
+        liftsTotal: 6,
+        liftStatus: '全リフト運行',
+        liftStatusType: 'ok',
+        coursesOpen: 12,
+        coursesTotal: 13,
+        forecast: [
+          { d: '12/28', w: 'snow', h: -5, l: -11, s: 15 },
+          { d: '12/29', w: 'snow', h: -6, l: -12, s: 20 },
+          { d: '12/30', w: 'sun-cloud', h: -3, l: -9, s: 4 },
+          { d: '12/31', w: 'sun', h: -2, l: -8, s: 0 },
+          { d: '1/1', w: 'cloud', h: -4, l: -9, s: 2 },
+          { d: '1/2', w: 'snow', h: -6, l: -11, s: 18 },
+          { d: '1/3', w: 'snow', h: -7, l: -12, s: 22 }
+        ],
+        sns: {
+          source: 'Instagram',
+          time: '35分前',
+          text: '今日も穴場感あってリフト待ちゼロ！山頂付近の雪はキュッと締まってて最高に滑りやすいです。',
+          tags: ['#オグナほたか', '#武尊山']
+        },
+        liveCamUrl: 'https://k-hotaka.jp/ogna/live/',
+        officialUrl: 'https://k-hotaka.jp/ogna/',
+        courseMapUrl: 'https://k-hotaka.jp/ogna/course/',
+        courseMapImgUrl: 'https://k-hotaka.jp/ogna/wp-content/uploads/coursemap.jpg',
+        elevation: { top: 1828, base: 1120 },
+        mapParkLabel: 'OGNA PARK',
+        mapLifts: ['第1リフト', '第2リフト', '第5リフト'],
+        mapCourses: [
+          { name: 'パラダイスコース', level: '初級', status: 'open' },
+          { name: 'トレーニングコース', level: '中級', status: 'open' },
+          { name: 'エキスパートコース', level: '上級', status: 'open' },
+          { name: 'ロマンスコース', level: '初級', status: 'open' }
+        ],
+        memo: '週末でも比較的空いている穴場ゲレンデ。ロングコースが魅力。'
+      },
+      {
+        id: 'palcall',
+        name: 'パルコールつま恋リゾート',
+        area: '群馬',
+        snowDepth: 155,
+        freshSnow: 12,
+        snowQuality: '圧雪・良好',
+        qualityColor: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
+        temp: -5,
+        wind: 5,
+        liftsOpen: 4,
+        liftsTotal: 4,
+        liftStatus: '全リフト運行',
+        liftStatusType: 'ok',
+        coursesOpen: 14,
+        coursesTotal: 16,
+        forecast: [
+          { d: '12/28', w: 'sun-cloud', h: -3, l: -9, s: 5 },
+          { d: '12/29', w: 'snow', h: -4, l: -10, s: 12 },
+          { d: '12/30', w: 'sun', h: -1, l: -7, s: 0 },
+          { d: '12/31', w: 'sun', h: 0, l: -6, s: 0 },
+          { d: '1/1', w: 'cloud', h: -2, l: -8, s: 2 },
+          { d: '1/2', w: 'snow', h: -4, l: -9, s: 15 },
+          { d: '1/3', w: 'sun-cloud', h: -3, l: -8, s: 5 }
+        ],
+        sns: {
+          source: 'X',
+          time: '42分前',
+          text: '晴天率が高いだけあって今日も快晴！ゴンドラ1本で3.2km回せるし、マジックテレインパークのジブも超楽しい。',
+          tags: ['#パルコールつま恋', '#嬬恋']
+        },
+        liveCamUrl: 'https://tsumagoiskiresort.life/',
+        officialUrl: 'https://tsumagoiskiresort.life/',
+        courseMapUrl: 'https://tsumagoiskiresort.life/course/',
+        courseMapImgUrl: 'https://tsumagoiskiresort.life/img/coursemap.jpg',
+        elevation: { top: 2100, base: 1500 },
+        mapParkLabel: 'MAGIC TERRAIN PARK',
+        mapLifts: ['つま恋ゴンドラ', '第1高速', '第3ペア'],
+        mapCourses: [
+          { name: 'パルコールコース', level: '中級', status: 'open' },
+          { name: 'パノラマコース', level: '初級', status: 'open' },
+          { name: 'バラギコース', level: '中級', status: 'open' },
+          { name: 'マジックテレインパーク', level: 'パーク', status: 'open' }
+        ],
+        memo: '関東最長クラスのゴンドラと高晴天率が魅力。パーク派にも大人気。'
+      },
+      {
+        id: 'hodaigi',
+        name: '水上宝台樹スキー場',
+        area: '群馬',
+        snowDepth: 205,
+        freshSnow: 26,
+        snowQuality: 'パウダースノー',
+        qualityColor: 'text-sky-300 bg-sky-500/15 border-sky-500/30',
+        temp: -4,
+        wind: 3,
+        liftsOpen: 8,
+        liftsTotal: 9,
+        liftStatus: 'ほぼ全運行',
+        liftStatusType: 'ok',
+        coursesOpen: 14,
+        coursesTotal: 16,
+        forecast: [
+          { d: '12/28', w: 'snow', h: -2, l: -7, s: 22 },
+          { d: '12/29', w: 'heavy-snow', h: -3, l: -8, s: 30 },
+          { d: '12/30', w: 'cloud', h: 0, l: -5, s: 6 },
+          { d: '12/31', w: 'sun-cloud', h: 0, l: -5, s: 2 },
+          { d: '1/1', w: 'snow', h: -2, l: -7, s: 15 },
+          { d: '1/2', w: 'snow', h: -4, l: -9, s: 28 },
+          { d: '1/3', w: 'snow', h: -4, l: -9, s: 20 }
+        ],
+        sns: {
+          source: 'Instagram',
+          time: '15分前',
+          text: '宝台樹の降雪量ハンパない！イーグルコースのパウダーがふかふかでした。中腹部から下はファミリーも多くて賑やか。',
+          tags: ['#宝台樹スキー場', '#水上']
+        },
+        liveCamUrl: 'https://hodaigi.jp/live/',
+        officialUrl: 'https://hodaigi.jp/',
+        courseMapUrl: 'https://hodaigi.jp/course/',
+        courseMapImgUrl: 'https://hodaigi.jp/wp-content/uploads/coursemap.jpg',
+        elevation: { top: 1400, base: 820 },
+        mapParkLabel: 'HODAIGI PARK',
+        mapLifts: ['第1クワッド', '第3ペア', '第8ペア'],
+        mapCourses: [
+          { name: 'ファミリーゲレンデ', level: '初級', status: 'open' },
+          { name: '成平コース', level: '中級', status: 'open' },
+          { name: 'イーグルコース', level: '上級', status: 'open' },
+          { name: 'ダウンヒルコース', level: '中級', status: 'open' }
+        ],
+        memo: '水上エリアでもトップクラスの積雪量。初級者〜上級者までバランス良い構成。'
       },
 
       // === 新潟エリア ===
